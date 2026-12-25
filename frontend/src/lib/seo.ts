@@ -14,20 +14,20 @@ export const searchCopy = {
     description: "ブロスタ（Brawl Stars）の無料・登録不要の攻略・分析ツール。名前・タグでプレイヤーの戦績、勝率、バトル履歴を検索。現環境の最強キャラランキング・ティア表、マップ・モード別おすすめキャラ、ガチバトルのBAN・ピック提案を対戦データで確認できます。",
   },
   player: {
-    title: "ブロスタ戦績検索・勝率確認ツール｜プレイヤー名・タグで無料分析",
-    description: "登録不要・無料。ブロスタのプレイヤー名やタグから戦績・勝率・トロフィー・ガチバトル成績・バトル履歴を即確認。戦績の見方や直近7・30・60日のキャラ・モード別勝率分析、クラブ検索、自動同期に対応。",
+    title: "ブロスタ戦績・プレイヤー検索（名前検索・タグ対応）｜無料勝率トラッカー",
+    description: "登録不要・無料のブロスタ戦績トラッカー＆アカウント検索ツール。プレイヤー名検索・タグ検索で自分のデータや勝率・トロフィー・ガチバトル成績・バトル履歴・クラブを即確認。直近7・30・60日のキャラ・モード別分析や自動同期に対応。",
   },
   tier: {
     title: "【ブロスタ】最強キャラランキング・ティア表｜現環境勝率比較",
     description: "ブロスタの最強キャラランキング・最新ティア表（Tier表）を公式APIの対戦データで毎日更新。全体・ガチバトル（エリート以上）の勝率・使用率、レア度別・モード別の最強キャラと対策相性を確認できます。",
   },
   companion: {
-    title: "ブロスタ ガチバトル ピックツール｜無料BAN・ピック提案サイト",
-    description: "登録不要・無料のブロスタ ガチバトルBAN・ピック提案ツール。マップ・BAN・味方と敵のピックを選ぶだけで、最新の対戦データからおすすめキャラ、カウンター候補、味方シナジー、勝率予測を自動計算します。",
+    title: "ブロスタ ピックサイト・ガチバトルBAN・ピック提案ツール【無料・相性計算】",
+    description: "登録不要・無料のブロスタ ピックサイト（ガチバピックツール）。マップ・BAN・味方と敵のピックを選ぶだけで、最新の対戦データからおすすめキャラ、カウンター相性、味方シナジー、勝率予測を自動計算します。",
   },
   brawlers: {
-    title: "ブロスタキャラ一覧｜全キャラのTier・勝率・ランキング比較",
-    description: "ブロスタの全キャラクターを名前・レア度で絞り込み、勝率・使用率・Tierランキングで比較。キャラ別の評価、得意なモード・おすすめマップ、対策・カウンター相性を対戦データから確認できます。",
+    title: "【ブロスタ】全キャラ一覧・図鑑｜名前・レア度・勝率・使用率ランキング",
+    description: "ブロスタの全キャラクターを名前・レア度別に一覧表示。最新データで勝率・使用率ランキングやTier評価を比較し、各キャラの得意なモード・おすすめマップ・対策カウンターを確認できます。",
   },
 } as const;
 
@@ -37,20 +37,20 @@ export const searchCopyEn = {
     description: "Free Brawl Stars analytics & strategy hub—no sign-up required. Search player stats, win rates, and battle logs by name or tag. Explore daily-updated meta tier lists, best Brawlers by mode and map, and Ranked ban/pick recommendations.",
   },
   player: {
-    title: "Brawl Stars Player Stats & Win Rate Tracker | Search by Name or Tag",
-    description: "Free Brawl Stars profile tracker. Look up any player by name or tag to check trophies, Ranked standing, battle logs, and 7/30/60-day win rates by Brawler, mode, and map—plus club search and auto-sync.",
+    title: "Brawl Stars Stats Tracker – Search Player by Name or Tag (Free)",
+    description: "Free Brawl Stars tracker—no sign-up needed. Search any player by name or tag to check trophies, Ranked standing, battle logs, club rosters, and 7/30/60-day win rates by Brawler, mode, and map.",
   },
   tier: {
-    title: "Brawl Stars Tier List & Best Brawlers Meta Rankings (Daily Live Data)",
-    description: "Daily-updated Brawl Stars tier list built from official API match data. Compare All Matches and Ranked (Mythic+) win rates, use rates, rarity filters, mode rankings, and counter matchups.",
+    title: "Brawl Stars Meta Tier List – Best Brawlers & Daily Win Rates",
+    description: "Daily-updated Brawl Stars meta tier list built from official API match data. Compare All Matches and Ranked (Mythic+) win rates, use rates, rarity filters, mode rankings, and counter matchups.",
   },
   companion: {
-    title: "Brawl Stars Ranked Draft Companion | Free Ban & Pick Helper",
-    description: "Free Brawl Stars Ranked ban & pick helper. Select the map, bans, and ally or enemy picks to get real-time Brawler recommendations, counters, team synergies, and win-rate projections from live match data.",
+    title: "Brawl Stars Draft Helper & Ranked Pick Tool (Free Counters & Bans)",
+    description: "Free Brawl Stars Ranked draft helper and ban/pick calculator. Select the map, bans, and ally or enemy picks to get real-time Brawler recommendations, counters, team synergies, and win-rate projections.",
   },
   brawlers: {
-    title: "All Brawl Stars Brawlers | Live Tier Rankings, Win Rates & Matchups",
-    description: "Filter every Brawler by name or rarity to compare live win rates, use rates, and tier rankings. Dive into each Brawler's best modes, top maps, counters, and synergies backed by real match data.",
+    title: "All Brawl Stars Brawlers List – Win Rates, Use Rates & Tiers",
+    description: "Browse every Brawl Stars Brawler with live win rates, use rates, rarity filters, and tier rankings. Open any Brawler for best modes, top maps, counters, and teammate synergies backed by real match data.",
   },
 } as const;
 

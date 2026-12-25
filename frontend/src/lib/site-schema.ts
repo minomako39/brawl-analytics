@@ -35,6 +35,7 @@ export function siteNodes(locale: Locale = "ja") {
         url: isEn ? `${SITE_URL}/en/contact` : `${SITE_URL}/contact`,
         availableLanguage: ["Japanese", "English"],
       },
+      knowsLanguage: ["ja", "en"],
       knowsAbout: isEn
         ? ["Brawl Stars", "Ranked Draft", "Game Data Analytics", "Tier List"]
         : ["ブロスタ", "Brawl Stars", "ガチバトル", "ゲームデータ分析"],
@@ -61,6 +62,10 @@ export function siteNodes(locale: Locale = "ja") {
       operatingSystem: "Web",
       offers: { "@type": "Offer", price: "0", priceCurrency: isEn ? "USD" : "JPY" },
       inLanguage: isEn ? "en" : "ja",
+      availableLanguage: ["ja", "en"],
+      featureList: isEn
+        ? ["Player stats & win-rate tracker", "Daily meta Tier List", "Best Brawlers by mode and map", "Ranked 1-2-2-1 ban/pick draft helper"]
+        : ["プレイヤー名・タグ戦績検索トラッカー", "毎日更新の最強キャラTier表", "モード別・マップ別勝率ランキング", "ガチバトル1-2-2-1 BAN・ピック提案＆相性計算"],
       image: `${SITE_URL}/icon-512.png`,
       publisher: reference(PUBLISHER_ID),
       isPartOf: reference(SITE_ID),

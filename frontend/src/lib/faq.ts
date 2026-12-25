@@ -65,8 +65,8 @@ export function brawlersDirectoryFaq(totalCount: number, locale: Locale = "ja"):
         : "対戦データが記録されている全キャラクターを掲載しています。新キャラも公式APIのデータが記録され次第、自動的に追加されます。",
     },
     {
-      question: "レア度別や勝率順でキャラを比較できますか？",
-      answer: "はい。レア度フィルター（ウルトラレジェンド・レジェンド・ウルトラレア等）と並び替え（名前・勝率・使用率・レア度。それぞれ高い順と低い順を切り替え可）を組み合わせて、全体またはガチバトル（エリート以上）の成績を比較できます。",
+      question: "レア度別や使用率・勝率ランキング順でキャラを比較できますか？",
+      answer: "はい。名前検索やレア度フィルター（ウルトラレジェンド・レジェンド・ウルトラレア等）と並び替え（名前・勝率・使用率ランキング・レア度。それぞれ高い順と低い順を切り替え可）を組み合わせて、全体またはガチバトル（エリート以上）の成績を比較できます。",
       links: [{ href: "/tier", label: "最強キャラランキング（Tier表）" }],
     },
     {
@@ -80,6 +80,7 @@ export function brawlersDirectoryFaq(totalCount: number, locale: Locale = "ja"):
 export const COMPANION_FAQ: FaqItem[] = [
   { question: "BAN・ピックツールの使い方は？", answer: "モード、マップ、自チーム、先攻チームを選んで「ドラフトを開始する」を押します。味方と敵のBANを入力したあと、ピック順に沿って味方・敵のキャラを選ぶと、その時点のおすすめ候補を表示します。" },
   { question: "おすすめキャラは何をもとに選んでいますか？", answer: "ガチバトル（エリート以上）の直近の対戦データをもとに、選んだマップ・モードでの強さ、すでに選ばれた敵へのカウンター、味方との相性を組み合わせて候補を並べています。" },
+  { question: "キャラ同士の相性・カウンターも自動で計算されますか？", answer: "はい。敵に確定したキャラに対する対面勝率（カウンター適性）と、味方に確定したキャラと組んだときの勝率上昇幅（シナジー）をリアルタイムに合算し、ラストピックや後出し候補を順位付けします。" },
   { question: "先攻・後攻のピック順（1-2-2-1）や6BANに対応していますか？", answer: "はい。味方3体・敵3体のBAN入力と、先攻・後攻に応じた1-2-2-1順のピック進行に対応しています。途中で1つ戻す・リセットもでき、完了後は編成の勝率予測も表示します。" },
   { question: "無料で登録なしで使えますか？", answer: "はい。アカウント登録やログインは不要で、スマートフォン・PCのブラウザーからすべての機能を無料で利用できます。" },
 ]
@@ -87,12 +88,97 @@ export const COMPANION_FAQ: FaqItem[] = [
 export const COMPANION_FAQ_EN: FaqItem[] = [
   { question: "How do I use the Ranked Draft Companion?", answer: "Choose the game mode, map, your team side, and which team has first pick, then hit Start Draft. Enter both teams' bans and follow the pick order—recommendations update live after every pick." },
   { question: "How are Brawler recommendations calculated?", answer: "Recommendations combine recent Ranked (Mythic+) match data for the selected map and mode with head-to-head counter win rates against locked enemy picks and synergy scores with your allies." },
+  { question: "Does it calculate counter matchups and team synergies automatically?", answer: "Yes. After every ally or enemy pick, the tool recalculates head-to-head counter advantage against the enemy roster and synergy lift with your teammates to highlight the strongest late picks and last-pick counters." },
   { question: "Does it support 6 bans and the 1-2-2-1 Ranked draft order?", answer: "Yes. It supports 3 ally bans, 3 enemy bans, and the full 1-2-2-1 pick sequence for both first-pick and second-pick sides—with undo, reset, and a projected team win rate once the draft finishes." },
   { question: "Is it completely free without signing up?", answer: "Yes. Every feature works right in your mobile or desktop browser for free with no login required." },
 ]
 
 export function getCompanionFaq(locale: Locale = "ja"): FaqItem[] {
   return locale === "en" ? COMPANION_FAQ_EN : COMPANION_FAQ
+}
+
+export function conditionHubFaq(kind: "modes" | "maps", totalCount: number, locale: Locale = "ja"): FaqItem[] {
+  if (locale === "en") {
+    if (kind === "maps") {
+      return [
+        {
+          question: "How do I find the best Brawlers for a specific Brawl Stars map?",
+          answer: totalCount > 0
+            ? `Use the mode filter on this page to browse all ${totalCount} tracked maps. Each map page ranks Brawlers by live win rate and pick rate separately for All Matches and Ranked (Mythic+).`
+            : "Use the mode filter on this page to open any active map and compare live All Matches and Ranked (Mythic+) Brawler rankings.",
+          links: [{ href: "/tier", label: "Overall Tier List" }, { href: "/companion", label: "Ranked Draft Companion" }],
+        },
+        {
+          question: "Do map rankings separate Ranked (Mythic+) from All Matches?",
+          answer: "Yes. Every map page provides dedicated tabs for All Matches and Ranked (Mythic+) so you can distinguish casual trophy picks from competitive Ranked meta leaders.",
+        },
+        {
+          question: "How often are map win rates and tier lists updated?",
+          answer: "Map statistics aggregate official Brawl Stars API battle logs from the last 60 days (weighted toward the latest 30 days) and refresh twice daily.",
+          links: [{ href: "/about", label: "Methodology" }],
+        },
+      ]
+    }
+    return [
+      {
+        question: "What are the best Brawlers for each Brawl Stars game mode?",
+        answer: totalCount > 0
+          ? `Open any of the ${totalCount} tracked modes above (such as Solo Showdown, Brawl Ball, Knockout, Gem Grab, Bounty, Heist, and Hot Zone) to view daily-updated Top 3 picks and full win-rate tables.`
+          : "Open any game mode above to view daily-updated Top 3 picks and full win-rate tables for both All Matches and Ranked.",
+        links: [{ href: "/tier", label: "Overall Tier List" }, { href: "/maps", label: "Best Brawlers by Map" }],
+      },
+      {
+        question: "Why do the best Brawlers change across game modes?",
+        answer: "Each mode has distinct win conditions—survival in Showdown, burst damage on the safe in Heist, area control in Hot Zone, and eliminations in Bounty and Knockout—so range, DPS, and crowd control value shift dramatically.",
+        links: [{ href: "/guides/mode-strategy-gem-grab-brawl-ball", label: "Mode Strategy Guides" }],
+      },
+      {
+        question: "Should I pick by mode rankings or specific map rankings?",
+        answer: "Use mode rankings to understand broadly reliable picks, then check the specific map page before a Ranked match since wall density and bush lanes often flip matchups.",
+        links: [{ href: "/companion", label: "Ranked Draft Companion" }],
+      },
+    ]
+  }
+  if (kind === "maps") {
+    return [
+      {
+        question: "ブロスタのマップ・ステージ別最強キャラはどう確認できますか？",
+        answer: totalCount > 0
+          ? `上部のモードフィルターから対象マップを選ぶと、現在集計中の全${totalCount}マップ（ステージ）それぞれについて、最新対戦データに基づくおすすめTOP3と全キャラ勝率・使用率ランキングを確認できます。`
+          : "上部のモードフィルターから対象マップを選ぶと、最新対戦データに基づくおすすめTOP3と勝率・使用率ランキングを確認できます。",
+        links: [{ href: "/tier", label: "最強キャラランキング（Tier表）" }, { href: "/companion", label: "ガチバトル ピックサイト" }],
+      },
+      {
+        question: "ガチバトルのマップ別おすすめキャラも分かりますか？",
+        answer: "はい。各マップページでは「全体」と「ガチバトル（エリート以上）」の成績を分けて集計しており、ガチバトル向けのピックやBAN候補をそのまま確認できます。",
+        links: [{ href: "/guides/ranked-ban-pick-basics", label: "ガチバトルBAN・ピック基本戦略" }],
+      },
+      {
+        question: "マップ別の勝率ランキングはどの頻度で更新されますか？",
+        answer: "Brawl Stars公式APIの直近60日（直近30日重視）の対戦記録を集計し、1日2回（4時ごろ・16時ごろ）自動で更新しています。",
+        links: [{ href: "/about", label: "集計方法を見る" }],
+      },
+    ]
+  }
+  return [
+    {
+      question: "ブロスタのモード別最強キャラはどう選べばいいですか？",
+      answer: totalCount > 0
+        ? `掲載中の全${totalCount}モード（ソロバトルロイヤル・ブロストライカー・ノックアウト・エメラルドハント等）から遊びたいルールを開き、勝率と使用率の両方が高い上位キャラを軸に選ぶと安定します。`
+        : "遊びたいモードを開き、勝率と使用率の両方が高い上位キャラを軸に選ぶと安定します。",
+      links: [{ href: "/tier", label: "最強キャラランキング（Tier表）" }, { href: "/maps", label: "マップ別最強キャラ" }],
+    },
+    {
+      question: "ソロバトルロイヤルと3対3モードでは強いキャラが違いますか？",
+      answer: "はい。ソロバトルロイヤルでは生存力・タイマン性能・逃げスキルが重視される一方、3対3ではレーン維持・壁破壊・オブジェクト処理・味方シナジーが勝敗を分けます。",
+      links: [{ href: "/modes/solo-showdown", label: "ソロ最強キャラランキング" }, { href: "/guides/mode-strategy-hot-zone-showdown", label: "バトロワ・ホットゾーン攻略" }],
+    },
+    {
+      question: "モード別ランキングとマップ別ランキングはどちらを優先すべき？",
+      answer: "汎用的な育成候補を探すときはモード別、ガチバトルの試合前にピックやBANを決めるときはマップ別ランキングとBAN・ピックツールを併用するのがおすすめです。",
+      links: [{ href: "/companion", label: "ガチバトル ピックサイト" }],
+    },
+  ]
 }
 
 function positiveFinite(value: unknown): number | null {

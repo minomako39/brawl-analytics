@@ -6,7 +6,7 @@ import { conditionIndex, conditionPage, conditionSchema, conditionBreadcrumbs, c
 import { pageMetadata, SITE_URL } from "./seo"
 import { ConditionDetailView, ConditionDirectoryView } from "@/components/condition-pages"
 import { pageSchema } from "./llm-data"
-import { conditionFaq, faqNode } from "./faq"
+import { conditionFaq, conditionHubFaq, faqNode } from "./faq"
 
 export const getConditionIndex = cache(async () => conditionIndex(await getSnapshot()))
 export const conditionParams = async (kind: "modes" | "maps") => (await getConditionIndex())[kind].map(({ slug }) => ({ slug }))
@@ -32,5 +32,8 @@ export async function ConditionPage({ kind, slug }: { kind: "modes" | "maps"; sl
 export async function ConditionDirectory({ kind }: { kind: "modes" | "maps" }) {
   const index = await getConditionIndex()
   const schema = collectionSchema(`/${kind}`, kind === "modes" ? "モード別キャラランキング" : "マップ別キャラランキング", conditionBreadcrumbs(undefined, kind), index[kind].map(row => ({ name: row.label, path: row.path })))
-  return <><JsonLd value={pageSchema({ kind: "conditions", path: `/${kind}`, category: kind, index }, schema)} /><ConditionDirectoryView index={index} kind={kind} /></>
+  const baseSchema = pageSchema({ kind: "conditions", path: `/${kind}`, category: kind, index }, schema)
+  const faq = faqNode(`${SITE_URL}/${kind}`, conditionHubFaq(kind, index[kind].length))
+  const structured = faq ? { ...baseSchema, "@graph": [...baseSchema["@graph"], faq] } : baseSchema
+  return <><JsonLd value={structured} /><ConditionDirectoryView index={index} kind={kind} /></>
 }

@@ -11,10 +11,7 @@ import type { Locale } from "./i18n"
 type Copy = { title: string; description: string }
 const FRESH_MS = 7 * 24 * 60 * 60 * 1000
 
-export const playerCopy: Copy = {
-  title: "ブロスタ戦績検索・勝率確認ツール｜プレイヤー名・タグで無料分析",
-  description: "登録不要・無料。ブロスタのプレイヤー名やタグから戦績・勝率・トロフィー・ガチバトル成績・バトル履歴を即確認。戦績の見方や直近7・30・60日のキャラ・モード別勝率分析、クラブ検索、自動同期に対応。",
-}
+export const playerCopy: Copy = getSearchCopy("ja").player
 export const playerCopyEn: Copy = getSearchCopy("en").player
 
 export function getPlayerCopy(locale: Locale = "ja"): Copy {
@@ -24,6 +21,27 @@ export function getPlayerCopy(locale: Locale = "ja"): Copy {
 export const companionCopy: Copy = getSearchCopy("ja").companion
 export function getCompanionCopy(locale: Locale = "ja"): Copy {
   return getSearchCopy(locale).companion
+}
+
+export function brawlersDirectoryCopy(totalCount: number, locale: Locale = "ja"): Copy {
+  const fallback = getSearchCopy(locale).brawlers
+  if (!Number.isFinite(totalCount) || totalCount <= 0) return fallback
+  if (locale === "en") {
+    return {
+      title: `All ${totalCount} Brawl Stars Brawlers List – Win Rates, Use Rates & Tiers`,
+      description: clampDescription(
+        `Browse all ${totalCount} Brawl Stars Brawlers with live win rates, use rates, rarity filters, and Tier rankings. Open any Brawler for best maps, modes, counters, and teammate synergies.`,
+        158,
+      ),
+    }
+  }
+  return {
+    title: `【ブロスタ】全${totalCount}キャラ一覧・図鑑｜名前・レア度・勝率・使用率ランキング`,
+    description: clampDescription(
+      `ブロスタの全${totalCount}キャラクターを名前・レア度別に一覧表示。最新データで勝率・使用率ランキングやTier評価を比較し、各キャラの得意モード・おすすめマップ・対策カウンターを確認できます。`,
+      150,
+    ),
+  }
 }
 
 function isFresh(iso: string | undefined, now: number) {
@@ -41,7 +59,7 @@ export function tierCopy(data: TierListData | null | undefined, now: number, gac
   const [first, second, third] = summary.top
   const gachiTop = tierSummary(gachiData, "gachi", undefined, undefined, locale)?.top[0]
   if (locale === "en") {
-    const title = fresh ? `Brawl Stars Tier List & Meta Rankings (${date.short} Update)` : fallback.title
+    const title = fresh ? `Brawl Stars Meta Tier List (${date.short}) – Best Brawlers & Win Rates` : fallback.title
     const gachiText = gachiTop ? ` Ranked #1: ${gachiTop.name}.` : ""
     return {
       title,
@@ -87,9 +105,14 @@ export function conditionPageCopy(data: ConditionPageData, now = Date.now(), loc
 
   if (locale === "en") {
     const label = conditionEntryLabel(data.entry, "en")
+    const top1Name = primaryRows[0]?.name
     const title = data.entry.kind === "modes"
-      ? (fresh ? `Best Brawlers for ${label} (${summary.date.short}) – Tier List` : `Best Brawlers for ${label} – Win Rates & Meta Rankings`)
-      : (fresh ? `Best Brawlers for ${label} (${summary.date.short}) – Map Guide` : `Best Brawlers for ${label} – Win Rates & Top Picks`)
+      ? (fresh
+          ? (top1Name ? `Best Brawlers for ${label} (${summary.date.short}) – #1 ${top1Name} Tier List` : `Best Brawlers for ${label} (${summary.date.short}) – Tier List`)
+          : `Best Brawlers for ${label} – Win Rates & Meta Rankings`)
+      : (fresh
+          ? (top1Name ? `Best Brawlers for ${label} (${summary.date.short}) – #1 ${top1Name} & Picks` : `Best Brawlers for ${label} (${summary.date.short}) – Map Guide`)
+          : `Best Brawlers for ${label} – Win Rates & Top Picks`)
     const topSnippet = primaryRows.length
       ? `Updated ${summary.date.short}: Top picks for ${label} are #1 ${primaryRows[0].name} (${primaryRows[0].win_rate.toFixed(1)}% WR)${primaryRows[1] ? `, #2 ${primaryRows[1].name}` : ""}${primaryRows[2] ? `, #3 ${primaryRows[2].name}` : ""}.${gachiRows[0] ? ` Ranked #1: ${gachiRows[0].name}.` : ""} Compare All Matches and Ranked win rates.`
       : `${summary.text} Compare All Matches and Ranked win & use rates.`
@@ -97,9 +120,14 @@ export function conditionPageCopy(data: ConditionPageData, now = Date.now(), loc
   }
 
   const modeLabel = data.entry.slug === "solo-showdown" ? "ソロバトルロイヤル（ソロ）" : data.entry.label
+  const top1Ja = primaryRows[0]?.nameJa
   const title = data.entry.kind === "modes"
-    ? (fresh ? `ブロスタ ${modeLabel}の最強キャラランキング【${summary.date.short}最新】` : `ブロスタ ${modeLabel}の最強キャラランキング｜勝率・おすすめ`)
-    : (fresh ? `【ブロスタ】${data.entry.label}の最強キャラ・おすすめ編成【${summary.date.short}最新】` : `【ブロスタ】${data.entry.label}の最強キャラ・おすすめ編成｜勝率ランキング`)
+    ? (fresh
+        ? (top1Ja ? `ブロスタ ${modeLabel}の最強キャラランキング【${summary.date.short}最新】1位${top1Ja}` : `ブロスタ ${modeLabel}の最強キャラランキング【${summary.date.short}最新】`)
+        : `ブロスタ ${modeLabel}の最強キャラランキング｜勝率・おすすめ`)
+    : (fresh
+        ? (top1Ja ? `【ブロスタ】${data.entry.label} 最強キャラ【${summary.date.short}】1位${top1Ja}・ガチバトル勝率` : `【ブロスタ】${data.entry.label}の最強キャラ・おすすめ編成【${summary.date.short}最新】`)
+        : `【ブロスタ】${data.entry.label}の最強キャラ・おすすめ編成｜ガチバトル勝率`)
   const topSnippet = primaryRows.length
     ? `【${summary.date.short}更新】${data.entry.label}の1位は${primaryRows[0].nameJa}（勝率${primaryRows[0].win_rate.toFixed(1)}%）${primaryRows[1] ? `、2位${primaryRows[1].nameJa}` : ""}${primaryRows[2] ? `、3位${primaryRows[2].nameJa}` : ""}。${gachiRows[0] ? `ガチバトル1位は${gachiRows[0].nameJa}。` : ""}全体・ガチバトル別の勝率と使用率を比較できます。`
     : `${summary.text}全体とガチバトルの勝率・使用率を比較できます。`
@@ -111,14 +139,14 @@ export function conditionHubCopy(kind: "modes" | "maps", index?: ConditionIndex 
   if (locale === "en") {
     if (kind === "maps") {
       return {
-        title: "Best Brawlers by Map | Brawl Stars Map Tier Lists",
+        title: "Best Brawlers by Map | Brawl Stars Map Tier Lists & Ranked Picks",
         description: total
           ? `Compare live win rates, use rates, and top Brawler picks across all ${total} Brawl Stars maps for both All Matches and Ranked.`
           : "Compare Brawler win rates and use rates across Brawl Stars maps.",
       }
     }
     return {
-      title: "Best Brawlers by Game Mode | Brawl Stars Mode Tier Lists",
+      title: "Best Brawlers for Each Game Mode | Brawl Stars Mode Tier Lists",
       description: total
         ? `Compare live win rates, use rates, and top Brawler picks across all ${total} Brawl Stars game modes including Brawl Ball, Knockout, Gem Grab, and Showdown.`
         : "Compare Brawler win rates and use rates across Brawl Stars game modes.",
@@ -126,14 +154,14 @@ export function conditionHubCopy(kind: "modes" | "maps", index?: ConditionIndex 
   }
   if (kind === "maps") {
     return {
-      title: "ブロスタ マップ・ステージ別最強キャラランキング",
+      title: "ブロスタ マップ・ステージ別最強キャラ【ガチバトル・全体勝率】",
       description: total
-        ? `ブロスタの全${total}マップ（ステージ）について、全体とガチバトルのおすすめ最強キャラ・勝率・使用率ランキングを対戦データで比較できます。`
+        ? `ブロスタの全${total}マップ（ステージ）について、ガチバトル（エリート以上）と全体のおすすめ最強キャラ・勝率・使用率ランキングを対戦データで比較できます。`
         : "マップ・ステージ別のキャラ勝率・使用率ランキング。",
     }
   }
   return {
-    title: "ブロスタ モード別最強キャラランキング｜全モード勝率比較",
+    title: "ブロスタ モード別最強キャラランキング｜全モード勝率・使用率比較",
     description: total
       ? `ブロスタの全${total}モード（ソロバトルロイヤル・ブロストライカー・ノックアウト等）について、全体とガチバトルの最強キャラ・勝率・使用率を比較できます。`
       : "モード別のキャラ勝率・使用率ランキング。",

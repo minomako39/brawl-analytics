@@ -10,7 +10,7 @@ import { getModeIconUrl, translateMode } from "@/lib/translations"
 import { countMapsByMode, filterMapsByMode, getMapImageUrl } from "@/lib/maps"
 import { useMapCatalog } from "@/lib/use-map-catalog"
 import { conditionSummary } from "@/lib/page-insights"
-import { conditionFaq } from "@/lib/faq"
+import { conditionFaq, conditionHubFaq } from "@/lib/faq"
 import { DataSummary } from "@/components/data-summary"
 import { FaqSection } from "@/components/faq-section"
 import { useLocale } from "@/lib/locale-context"
@@ -247,6 +247,7 @@ export function ConditionDirectoryView({ index, kind }: { index: ConditionIndex;
         )}
       </section>
     )}
+    <FaqSection id={`faq-${kind}`} items={conditionHubFaq(kind, index[kind].length, locale)} />
   </div>
 }
 

@@ -421,7 +421,7 @@ export default function DraftCompanionPage({ initialCategories, initialQueryMode
               <>
                 <span className="inline-block">Brawl Stars</span>{" "}
                 <span className="inline-block">Ranked</span>{" "}
-                <span className="inline-block">Draft Companion</span>
+                <span className="inline-block">Draft Helper</span>
                 <span className="inline-block text-[0.76em] text-slate-300 font-bold"> (Ban &amp; Pick Tool)</span>
               </>
             ) : (
@@ -433,6 +433,11 @@ export default function DraftCompanionPage({ initialCategories, initialQueryMode
               </>
             )}
           </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
+            {isEn
+              ? "Free Ranked ban, counter matchup & team synergy calculator powered by Mythic+ live data."
+              : "登録不要・無料のピックサイト。マップ・BAN・敵味方の相性から最適なピック候補を自動計算。"}
+          </p>
         </div>
 
         <Card className="arena-setup-card">

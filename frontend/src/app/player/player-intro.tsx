@@ -14,18 +14,18 @@ export function PlayerHeader() {
     <div className="arena-player-eyebrow">PLAYER &amp; CLUB ANALYTICS</div>
     <h1 className="text-[1.5rem] sm:text-4xl leading-tight font-extrabold tracking-tight">
       {isEn ? (
-        "Brawl Stars Player Stats & Win Rate Tracker"
+        "Brawl Stars Stats Tracker & Player Search"
       ) : (
         <>
           <span className="inline-block">ブロスタ</span>
-          <span className="inline-block">戦績検索・勝率確認</span>
+          <span className="inline-block">戦績・プレイヤー検索</span>
         </>
       )}
     </h1>
     <p className="text-xs sm:text-sm text-muted-foreground">
       {isEn
-        ? "Look up your player tag, username, or club for free to analyze win rates, brawlers, and match history."
-        : "プレイヤー名検索・タグ・クラブから自分のデータ・勝率・試合履歴を無料で分析。"}
+        ? "Free Brawl Stars tracker—look up any player by name, tag, or club to analyze win rates, brawlers, and match history."
+        : "登録不要・無料の戦績トラッカー。プレイヤー名前検索・タグ・クラブから自分のデータや勝率・試合履歴を即分析。"}
     </p>
   </header>
 }

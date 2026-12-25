@@ -9,8 +9,8 @@ const compile = async entry => {
   return import(`data:text/javascript;base64,${Buffer.from(output.outputFiles[0].contents).toString("base64")}`)
 }
 const { tierSummary, tierTopPickups, strongestByRarity, rankedRows, brawlerSummary, conditionSummary, clampDescription } = await compile("src/lib/page-insights.ts")
-const { tierFaq, brawlerFaq, brawlersDirectoryFaq, conditionFaq, faqNode, PLAYER_FAQ, COMPANION_FAQ } = await compile("src/lib/faq.ts")
-const { tierCopy, brawlerCopy, conditionPageCopy } = await compile("src/lib/page-copy.ts")
+const { tierFaq, brawlerFaq, brawlersDirectoryFaq, conditionFaq, conditionHubFaq, faqNode, PLAYER_FAQ, COMPANION_FAQ, COMPANION_FAQ_EN } = await compile("src/lib/faq.ts")
+const { tierCopy, brawlerCopy, brawlersDirectoryCopy, conditionHubCopy, conditionPageCopy, getPlayerCopy, getCompanionCopy } = await compile("src/lib/page-copy.ts")
 const { jstDate } = await compile("src/lib/dates.ts")
 const { searchCopy, brawlerSearchCopy } = await compile("src/lib/seo.ts")
 const { brawlerPage, brawlerEntries } = await compile("src/lib/brawler-page-data.ts")
@@ -143,28 +143,57 @@ assert.ok(PLAYER_FAQ.some(item => item.question.includes("見方")))
 assert.ok(PLAYER_FAQ.some(item => item.question.includes("プレイヤー名だけ")))
 assert.ok(PLAYER_FAQ.some(item => item.question.includes("内部レート")))
 assert.ok(COMPANION_FAQ.some(item => item.question.includes("1-2-2-1")))
+assert.ok(COMPANION_FAQ.some(item => item.question.includes("相性")))
+assert.ok(COMPANION_FAQ_EN.some(item => item.question.includes("counter")))
 assert.equal(brawlersDirectoryFaq(entries.length).length, 3)
+assert.equal(conditionHubFaq("maps", index.maps.length, "ja").length, 3)
+assert.equal(conditionHubFaq("modes", index.modes.length, "en").length, 3)
+assert.doesNotMatch(JSON.stringify(conditionHubFaq("maps", 0, "ja")), /全0マップ/)
+assert.match(brawlersDirectoryCopy(entries.length, "ja").title, new RegExp(`全${entries.length}キャラ一覧`))
+assert.match(brawlersDirectoryCopy(entries.length, "en").title, new RegExp(`All ${entries.length} Brawl Stars Brawlers`))
+assert.equal(brawlersDirectoryCopy(0, "ja").title, searchCopy.brawlers.title)
+assert.match(getPlayerCopy("ja").title, /プレイヤー検索.*名前検索.*トラッカー/)
+assert.match(getCompanionCopy("ja").title, /ブロスタ ピックサイト.*相性/)
+assert.match(conditionHubCopy("maps", index, "ja").title, /ガチバトル/)
 const soloEntry = index.modes.find(entry => entry.slug === "solo-showdown")
 if (soloEntry) {
-  const soloCopy = conditionPageCopy(conditionPage(snapshot, soloEntry, index), now)
+  const soloData = conditionPage(snapshot, soloEntry, index)
+  const soloCopy = conditionPageCopy(soloData, now)
   assert.match(soloCopy.title, /ソロバトルロイヤル（ソロ）/)
+  const top1Solo = soloData.cohorts.global.rows.find(r => r.sample_sufficient)
+  if (top1Solo) assert.ok(soloCopy.title.includes(`1位${top1Solo.nameJa}`))
+}
+const sampleMapEntry = index.maps[0]
+if (sampleMapEntry) {
+  const mapData = conditionPage(snapshot, sampleMapEntry, index)
+  const mapCopyJa = conditionPageCopy(mapData, now, "ja")
+  const mapCopyEn = conditionPageCopy(mapData, now, "en")
+  const primaryRows = (mapData.cohorts.global.rows.some(r => r.sample_sufficient) ? mapData.cohorts.global.rows : mapData.cohorts.gachi.rows).filter(r => r.sample_sufficient)
+  if (primaryRows[0]) {
+    assert.ok(mapCopyJa.title.includes(`1位${primaryRows[0].nameJa}`), `Map JA title must feature #1 Brawler: ${mapCopyJa.title}`)
+    assert.ok(mapCopyEn.title.includes(`#1 ${primaryRows[0].name}`), `Map EN title must feature #1 Brawler: ${mapCopyEn.title}`)
+  }
 }
 
-// llms.txt: real top names and links, no invented numbers, and no ranking
-// sections when the data is unusable.
+// llms.txt: real top names and links, bilingual /en + guides, no invented
+// numbers, and no ranking sections when the data is unusable.
 const { llmsTxt, llmsFullTxt } = await compile("src/lib/llms-txt.ts")
 const llms = llmsTxt(snapshot)
 assert.match(llms, /^# ブロラボ/)
 assert.ok(llms.includes(`1. [${rows[0].name}](https://brawl-lab.sozai-hub.com/brawlers/${rows[0].slug}): Tier ${rows[0].tier}、勝率${rows[0].winRate.toFixed(1)}%`))
 assert.ok(llms.includes("https://brawl-lab.sozai-hub.com/about"))
+assert.ok(llms.includes("https://brawl-lab.sozai-hub.com/en/tier"))
+assert.ok(llms.includes("https://brawl-lab.sozai-hub.com/guides/"))
+assert.ok(llms.includes("https://brawl-lab.sozai-hub.com/en/guides/"))
 assert.doesNotMatch(llms, bad)
 const full = llmsFullTxt(snapshot, index)
 assert.ok(full.includes(index.maps[0].path))
+assert.ok(full.includes(`/en${index.maps[0].path}`))
 assert.doesNotMatch(full, bad)
 const empty = structuredClone(snapshot)
 for (const type of ["global", "gachi"]) Object.values(empty.overview[type].characters).forEach(stats => { stats.sample_sufficient = false })
-assert.doesNotMatch(llmsTxt(empty), /上位|勝率\d/)
-assert.doesNotMatch(llmsFullTxt(empty, { modes: [], maps: [] }), /全キャラの統計|勝率\d/)
+assert.doesNotMatch(llmsTxt(empty), /上位|勝率\d|Top \d+ Brawlers|\d+\.\d% WR/)
+assert.doesNotMatch(llmsFullTxt(empty, { modes: [], maps: [] }), /全キャラの統計|勝率\d|Top \d+ Brawlers|\d+\.\d% WR/)
 
 assert.equal(clampDescription("あ。".repeat(100), 60).endsWith("。"), true)
 assert.equal(PLAYER_FAQ.every(item => !/#[0-9A-Z]{4,}/.test(item.answer)), true)

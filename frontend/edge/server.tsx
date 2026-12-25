@@ -5,14 +5,14 @@ import shell from "./generated-shell.json"
 import { collectionSchema, conditionSchema, conditionBreadcrumbs, conditionLabel, normalizeDate } from "@/lib/condition-pages"
 import { pageSchema, dataPath, indexablePage } from "@/lib/llm-data"
 import { siteNodes, SITE_ID, PUBLISHER_ID, GAME_ID, reference } from "@/lib/site-schema"
-import { brawlerCopy, conditionHubCopy, conditionPageCopy, getCompanionCopy, getPlayerCopy, tierCopy } from "@/lib/page-copy"
+import { brawlerCopy, brawlersDirectoryCopy, conditionHubCopy, conditionPageCopy, getCompanionCopy, getPlayerCopy, tierCopy } from "@/lib/page-copy"
 import { tierSummary } from "@/lib/page-insights"
 import { getAboutCopy, ABOUT_REVISED } from "@/lib/about"
 import { getPrivacyCopy, PRIVACY_REVISED } from "@/lib/privacy"
 import { getContactCopy } from "@/lib/contact"
 import { getTermsCopy, TERMS_REVISED } from "@/lib/terms"
 import { GUIDES_REVISED, getGuideBySlug, getGuides, getGuidesIndexCopy } from "@/lib/guides"
-import { brawlerFaq, brawlersDirectoryFaq, conditionFaq, faqNode, getCompanionFaq, getPlayerFaq, tierFaq } from "@/lib/faq"
+import { brawlerFaq, brawlersDirectoryFaq, conditionFaq, conditionHubFaq, faqNode, getCompanionFaq, getPlayerFaq, tierFaq } from "@/lib/faq"
 import { getSiteSections } from "@/lib/site-sections"
 import { applyBrawlerCatalog } from "@/lib/use-brawler-catalog"
 import { localeFromPath, localizePath, stripLocalePrefix, type Locale } from "@/lib/i18n"
@@ -39,7 +39,7 @@ function pageCopy(page: RuntimePage, locale: Locale) {
     case "detail": return brawlerCopy(page.data, locale)
     case "condition": return conditionPageCopy(page.data, Date.now(), locale)
     case "conditions": return conditionHubCopy(page.category, page.index, locale)
-    default: return copy.brawlers
+    default: return brawlersDirectoryCopy(page.entries.length, locale)
   }
 }
 
@@ -139,14 +139,26 @@ function generalNodes(page: RuntimePage, url: string, name: string, description:
   if (page.kind === "player" || page.kind === "companion") {
     const appId = `${url}#tool`
     webPage.mainEntity = reference(appId)
+    const appKeywords = page.kind === "player"
+      ? (isEn
+          ? ["Brawl Stars tracker", "Brawl Stars stats", "Brawl Stars player search", "Brawl tracker", "win rate tracker"]
+          : ["ブロスタ戦績", "ブロスタ プレイヤー検索", "ブロスタ 名前検索", "ブロスタ トラッカー", "ブロスタ アカウント検索", "ブロスタ 自分のデータ"])
+      : (isEn
+          ? ["Brawl Stars draft helper", "Brawl Stars ban pick tool", "Brawl Stars counter picker", "Ranked draft companion"]
+          : ["ブロスタ ピックサイト", "ガチバピックツール", "ブロスタ ピックツール", "ブロスタ 相性 サイト", "ピック提案ツール"])
+    webPage.keywords = appKeywords
     nodes.push({
       "@type": "WebApplication",
       "@id": appId,
       name: isEn
-        ? (page.kind === "player" ? "Brawl Stars Player Stats & Win Rate Tracker" : "Brawl Stars Ranked Draft Companion")
-        : (page.kind === "player" ? "ブロスタ戦績検索・勝率確認ツール" : "ブロスタ ガチバトル BAN・ピック提案ツール"),
+        ? (page.kind === "player" ? "Brawl Stars Stats Tracker" : "Brawl Stars Ranked Draft Helper")
+        : (page.kind === "player" ? "ブロスタ戦績・プレイヤー検索トラッカー" : "ブロスタ ピックサイト・ガチバトルBAN・ピック提案ツール"),
+      alternateName: isEn
+        ? (page.kind === "player" ? ["Brawl Stars Player Search", "Brawl Tracker"] : ["Brawl Stars Draft Companion", "Brawl Stars Counter Picker"])
+        : (page.kind === "player" ? ["ブロスタ 名前検索", "ブロスタ トラッカー"] : ["ガチバピックツール", "ブロスタ 相性 サイト"]),
       url,
       description,
+      keywords: appKeywords,
       applicationCategory: "GameApplication",
       operatingSystem: "Web",
       inLanguage: locale,
@@ -213,6 +225,7 @@ export function renderPage(page: RuntimePage) {
   if (normalizedPage.kind === "detail") { const faq = faqNode(url, brawlerFaq(normalizedPage.data, locale), locale); if (faq) structured = { ...structured, "@graph": [...structured["@graph"], faq] } }
   if (normalizedPage.kind === "directory") { const faq = faqNode(url, brawlersDirectoryFaq(normalizedPage.entries.length, locale), locale); if (faq) structured = { ...structured, "@graph": [...structured["@graph"], faq] } }
   if (normalizedPage.kind === "condition") { const faq = faqNode(url, conditionFaq(normalizedPage.data, locale), locale); if (faq) structured = { ...structured, "@graph": [...structured["@graph"], faq] } }
+  if (normalizedPage.kind === "conditions") { const faq = faqNode(url, conditionHubFaq(normalizedPage.category, normalizedPage.index[normalizedPage.category].length, locale), locale); if (faq) structured = { ...structured, "@graph": [...structured["@graph"], faq] } }
   const dataLinks = general ? "" : `<link rel="alternate" type="application/json" href="${SITE_URL}${dataPath(normalizedPage.path)}"><link rel="describedby" type="application/json" href="${SITE_URL}/data/index.json"><link rel="describedby" type="application/ld+json" href="${SITE_URL}/data/catalog.jsonld">`
   const llmsLink = `<link rel="alternate" type="text/plain" title="LLMs.txt" href="${SITE_URL}/llms.txt">`
   const robots = index ? "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" : "noindex, follow"
